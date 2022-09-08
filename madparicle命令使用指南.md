@@ -1,5 +1,7 @@
 以下是`/madparticle`（或`/mp`）指令的所有参数和部分说明。参数名称可能与游戏中略有不同。
 
+对于不熟悉各项的使用者，推荐您注意阅读各`作为参考`。
+
 ```
 /madparticle /mp
 //基本信息
@@ -46,35 +48,59 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 ## spriteFrom
 
-决定MP模仿粒子时选择贴图的方式。`random`指随机选择一张贴图；`age`指粒子的贴图会根据时间而变化，就像`cloud`粒子那样（生物死亡时的白烟。）
+决定MP模仿粒子时选择贴图的方式。`RANDOM`指随机选择一张贴图；`AGE`指粒子的贴图会根据时间而变化，就像`cloud`粒子那样（生物死亡时的白烟。）
 
 ## lifeTime, alwaysRender, amount
 
 `lifeTime`决定粒子的持续时间，单位为tick。生成粒子时有随机的10%误差。
 
+> 作为参考：在一般情况下，您应该使此值（在达到预期效果的范围内）尽量小，以减少总的粒子数量，减少帧数损失。如果您需要制作长期存在的粒子，也应该结合`amount`来控制粒子总数。
+
 `alwaysRender`决定粒子是否无视最大生成距离。MC原版的最大生成距离为32格。在[Extinguish](https://www.curseforge.com/minecraft/mc-mods/extinguish-by-uss_shenzhou)中，此值被改为了64格。
 
+> 作为参考：在一般情况下，建议保持为`FALSE`，否则可能会有意料之外的帧数损失。
+
 `amount`决定单次执行命令生成的粒子数量。
+
+> 作为参考：在一般情况下，您应该使此值（在达到预期效果的范围内）尽量小，以减少总的粒子数量，减少帧数损失。如果出现了每`tick`产生的每波粒子间距太大的情况，除了增加`amount`，您可以考虑增加各`Diffuse`和`size`。
+
+## x, y, z和vx, vy, vz
+
+x, y, z指定粒子生成时的位置。你可以使用`~`或`^`符号，就像原版指定坐标时一样。
+
+vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会花费您一些三角函数知识。
+
+> 在未来推出的GUI辅助工具中，我们可能会加入对方向矢量的编写辅助。
 
 ## x,y,zDiffuse
 
 决定生成粒子时会在多大的范围内生成。
 
-> 假设`x`是100，`xDiffuse`是5，则粒子会在x=95-105的范围内随机生成。
+> 作为参考：假设`x`是100，`xDiffuse`是5，则粒子会在x = 95 ~ 105的范围内随机生成。
 
 ## vx,vy,vzDiffuse
 
 决定生成粒子时的速度范围。请注意其单位为m/tick，因此一般不需要太大的值。
 
+> 作为参考：假设`vx`是0.2，`vxDiffuse`是0.02，则生成的粒子在x轴上的速度可能是0.18-0.22间的任何值。如果你想要类似烟花的效果（即从中心扩散），那`vx=0.0, vxDiffuse=0.3`是个不错的尝试起点。
+
 ## collision, bounceTime
 
-`collision`决定粒子是否会与方块发生碰撞。`bounceTime`决定粒子碰撞的次数，在超过此次数后不再进行碰撞判定。
+`collision`决定粒子是否会与方块发生碰撞。
+
+`bounceTime`决定粒子碰撞的次数，在超过此次数后不再进行碰撞判定。
+
+> 作为参考：一般情况下，此值建议在4以下。专门要表现跳动等时除外。
 
 ## horizontalRelativeCollisionDiffuse, verticalRelativeCollisionBounce
 
-`horizontalRelativeCollisionDiffuse`决定碰撞时水平方向的扩散范围。基准值为1，指最大100%的动能都用于水平方向扩散。
+`horizontalRelativeCollisionDiffuse`决定碰撞时水平方向的扩散范围。
 
-`verticalRelativeCollisionBounce`决定碰撞时垂直方向的扩散范围。基准值为1，指最大以100%的法向速度反弹。
+> 作为参考：基准值为1，指**最大**100%的动能都用于水平方向扩散。即这样会展现类似完全弹性碰撞的效果。
+
+`verticalRelativeCollisionBounce`决定碰撞时垂直方向的扩散范围。
+
+> 基准值为1，指**最大**以100%的法向速度反弹。即这样会展现类似完全弹性碰撞的效果。
 
 > 请注意，此处的“水平”“垂直”是相对碰撞表面而言的。
 
@@ -84,7 +110,9 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 `afterCollisionFriction`决定粒子碰撞之后的新摩擦力数值。如果你不需要在碰撞后改变摩擦力，填入与`friction`相同数值即可。
 
-> 请注意，摩擦力是指数作用于粒子速度的，即每tick有`vx = vx * friction`。作为参考，玩家正常行走时的摩擦力系数是0.6，在冰上时是0.98。
+> 作为参考：玩家正常行走时的摩擦力系数是0.6，在冰上时是0.98。
+>
+> 请注意，摩擦力是指数作用于粒子速度的，即每tick有`vx = vx * friction`。
 
 ## gravity, afterCollisionGravity
 
@@ -92,7 +120,9 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 `afterCollisionGravity`决定粒子碰撞之后的新摩擦力数值。如果你不需要在碰撞后改变重力，填入与`gravity`相同数值即可。
 
-> 与摩擦力不同的是，重力是线性作用于粒子的。作为参考，为0.01的重力值就可以展现出缓缓下落的效果，0.02-0.03的重力值则更接近正常下落的效果。
+> 作为参：为0.01的重力值就可以展现出缓缓下落的效果，0.02-0.03的重力值则更接近正常下落的效果，更高的值会展现出重物快速下落的效果（~~亚里士多德狂喜~~）。
+>
+> 与摩擦力不同的是，重力是线性作用于粒子的。
 
 ## interactWithEntity, horizontalInteractFactor, verticalInteractFactor
 
@@ -102,17 +132,21 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 `verticalInteractFactor`决定被扰动时垂直方向能够获得多少速度。计算时，取玩家垂直方向上的速度、水平方向速度的几何平均数的最大值，再乘以此值。
 
-> 作为参考，[Extinguish](https://www.curseforge.com/minecraft/mc-mods/extinguish-by-uss_shenzhou)的干粉粒子扰动系数分别为0.3和0.12。
+> 作为参考：[Extinguish](https://www.curseforge.com/minecraft/mc-mods/extinguish-by-uss_shenzhou)的干粉粒子扰动系数分别为0.3和0.12。
 >
 > 请注意，由于客户端和服务端的数据差异，由本客户端玩家产生的扰动效果往往和其他玩家产生的效果相比有强弱差异。
 
 ## renderType
 
-决定粒子的渲染模式。如果你并不熟悉此项，建议你选择自动填入的值。无自动填入值时建议选择`PARTICLE_SHEET_OPAQUE`或`PARTICLE_SHEET_TRANSLUCENT`。
+决定粒子的渲染模式。如果你并不熟悉此项，建议你选择自动填入的值。
+
+> 作为参考：不熟悉时此项时，建议选择`PARTICLE_SHEET_TRANSLUCENT`。
 
 ## r, g, b
 
 决定粒子的贴图会被作何种颜色变化。一般情况下范围应当是0-1，但不作强制规定。尚不明确在范围外的颜色变化规律，但不会产生其他错误。
+
+> 作为参考：`(1,1,1)`表示按贴图本身的颜色来渲染。
 
 ## beginAlpha, endAlpha, alphaMode
 
@@ -121,6 +155,8 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 `endAlpha`决定粒子消失时的不透明度。如果不需要不透明度变化，填入与`beginAlpha`相同值即可。范围均限定在0-1。
 
 `alphaMode`决定粒子的不透明度如何变化。`linear`指线性变化，`index`指指数变化，`sin`指正弦变化。如果不需要不透明度变化，填入`linear`即可。
+
+> 作为参考：1代表粒子完全不透明，0代表粒子完全透明。
 
 > 假设`beginAlpha`为1，`endAlpha`为0.1（即一个逐渐变淡的粒子），粒子存活时间为100tick（5秒），则三种变化模式曲线模拟如图：
 >
@@ -139,9 +175,13 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 `scaleMode`决定粒子的缩放如何变化。三种选项与上文alpha变化模式相同。
 
+> 作为参考：1代表粒子按原样大小。更大的值将会使粒子变得更大。
+
 > 假设`beginScale`为0.3，`endScale`为4.5（即一个不断变大的粒子），粒子存活时间为100tick（5秒），则三种变化模式曲线模拟如图：
 >
 > ![image](https://user-images.githubusercontent.com/57312492/187078284-8321bc4f-5250-49bd-b16b-443b840f02c4.png)
+
+
 
 
 > 以下内容都是可选的，而非必填的。
@@ -150,7 +190,7 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 > 感谢`@MalayP`的建议。
 
-`whoCanSee`决定粒子数据会被发往哪些玩家。使用实体目标选择器。不填写时默认粒子被发往维度内的所有玩家。
+`whoCanSee`决定粒子数据会被发往哪些玩家。像原版指令一样，使用实体目标选择器。不填写时默认粒子被发往维度内的所有玩家。
 
 ## expireThen
 
