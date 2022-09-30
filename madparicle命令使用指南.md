@@ -21,6 +21,8 @@ bounceTime (int) //最大碰撞次数
 horizontalRelativeCollisionDiffuse,verticalRelativeCollisionBounce (double) //碰撞时水平扩散/垂直反弹系数
 friction, afterCollisionFriction (float) //阻力，碰撞后阻力
 gravity, afterCollisionGravity (float) //重力，碰撞后重力
+xDeflection, zDeflection,xDeflectionAfterCollision, zDeflectionAfterCollision (float) //x,z偏转力
+rollSpeed (float) //自转速度
 interactWithEntity (InheritableBoolean) //是否被玩家带动
 horizontalInteractFactor, verticalInteractFactor (double) //水平扰动系数，垂直扰动系数
 //显示相关
@@ -38,7 +40,7 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 > 注意：
 >
 > - 下列给出的参考值没有经过交叉验证，可能并不准确。
-> - 当double或float类型（包括坐标）的参数为整数时，请按需补齐后面的`.0`，而不是只填写整数部分。整数在一些情况下会被补充0.5，这是原版特性。
+> - 当Vec3（坐标）类型的参数为整数时，请按需补齐后面的`.0`，而不是只填写整数部分。整数在默认情况下是CenterCorrected，即会被补充+0.5。
 > -  `InheritableBoolean`是对bool的包装，除`TRUE`和`FALSE`外，还可以填写`INHERIT`。具体内容参见下文`expireThen`。
 > -  下文提到的“未定义行为”，通常不会导致游戏崩溃或错误等严重的后果，只是可能使粒子有着意外的表现。
 >
@@ -53,7 +55,7 @@ expireThen (madParticle command)//粒子消失时产生新粒子
 
 ## lifeTime, alwaysRender, amount
 
-`lifeTime`决定粒子的持续时间，单位为tick。生成粒子时有随机的10%误差。
+`lifeTime`决定粒子的持续时间，单位为tick。生成粒子时有随机的上下10%误差。
 
 > 作为参考：在一般情况下，您应该使此值（在达到预期效果的范围内）尽量小，以减少总的粒子数量，减少帧数损失。如果您需要制作长期存在的粒子，也应该结合`amount`来控制粒子总数。
 
@@ -125,7 +127,23 @@ vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会�
 
 > 作为参考：为0.01的重力值就可以展现出缓缓下落的效果，0.02-0.03的重力值则更接近正常下落的效果，更高的值会展现出重物快速下落的效果（~~亚里士多德狂喜~~）。
 >
-> 与摩擦力不同的是，重力是线性作用于粒子的。
+> 与摩擦力不同的是，重力是线性地、以0.04倍作用于粒子的。
+
+## xDeflection, zDeflection, xDeflectionAfterCollision, zDeflectionAfterCollision
+
+`xDeflection, zDeflection`决定粒子运动时所受的偏转力。类似水平方向的重力，线性地起作用。
+
+`xDeflectionAfterCollision, zDeflectionAfterCollision`决定碰撞后粒子运动所受的偏转力。
+
+## rollSpeed
+
+`rollSpeed`决定粒子的自转速度，像`lifeTime`一样有着随机上下10%误差
+
+> `rollSpeed`不为0时将使粒子在生成时带有随机的旋转角度。
+>
+> 如果你想要一个拥有随机初始旋转角度，但后续不旋转的粒子，你可以把这个值设定为一个很小的非零值。
+>
+> 作为参考：为1时代表每tick旋转360°
 
 ## interactWithEntity, horizontalInteractFactor, verticalInteractFactor
 
@@ -143,15 +161,17 @@ vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会�
 
 决定粒子的渲染模式。
 
-> 作为参考：如果你不熟悉时此项，建议选择`PARTICLE_SHEET_TRANSLUCENT`。
+> 作为参考：如果你不熟悉时此项，建议选择`PARTICLE_SHEET_TRANSLUCENT`，这将允许粒子拥有透明度。`PARTICLE_SHEET_OPAQUE`则将忽略粒子的透明度。**在不了解的情况下，切勿选择`CUSTOM`。**
+>
+> MP的renderType有一些特殊的改动，以允许更广的颜色设置范围（参考下文）。我们已经针对optifine、铷和Oculus作了适配，但仍然可能存在潜在的兼容性问题，如遇到问题请及时进行反馈。
 
 ## r, g, b
 
-决定粒子的贴图会被作何种颜色变化。一般情况下范围应当是0-1，但不作强制规定。
+决定粒子的贴图会被作何种颜色变化。小于0的值等同于0，不设硬性上限。
 
 > 作为参考：`(1,1,1)`表示按贴图本身的颜色来渲染。
 >
-> 输入不在0 ~ 1范围内的值是未定义行为。
+> `(3,1,1)`表示将贴图的红色增加为原来的三倍，其余颜色分量保持不变。值得注意的是，通常情况下，最终变化结果会被限制在255之内。即$\textcolor{#7B7B7B}{(123,123,123)}$ × `(3,1,0.4)` = $\color{#ff7B31}{(255,123,49)}$ 。
 
 ## beginAlpha, endAlpha, alphaMode
 
@@ -223,15 +243,17 @@ vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会�
 > 〇 amount (int) //单次生成数量
 > //生成相关
 > √ px, py, pz (double) //生成位置
-> √〇 xDiffuse, yDiffuse, zDiffuse (double) //生成位置误差 <如果选择继承位置则忽略误差>
+> √〇 xDiffuse, yDiffuse, zDiffuse (double) //生成位置误差 <如果选择继承则忽略误差>
 > √ vx, vy, vz (double) //生成速度
-> √〇 vxDiffuse, vyDiffuse, vzDiffuse (double) //生成速度误差 <如果选择继承速度则忽略误差>
+> √〇 vxDiffuse, vyDiffuse, vzDiffuse (double) //生成速度误差 <如果选择继承则忽略误差>
 > //运动相关
 > √ collision (InheritableBoolean) //是否与方块碰撞
 > √ bounceTime (int) //最大碰撞次数
 > √ horizontalRelativeCollisionDiffuse,verticalRelativeCollisionBounce (double) //碰撞时水平扩散/垂直反弹系数
 > × friction, afterCollisionFriction (float) //阻力，碰撞后阻力 <有歧义而不允许继承>
 > × gravity, afterCollisionGravity (float) //重力，碰撞后重力 <有歧义而不允许继承>
+> × xDeflection, zDeflection, xDeflectionAfterCollision, zDeflectionAfterCollision (float) //x,z偏转力 <有歧义而不允许继承>
+> √ rollSpeed (float) //自转速度 <如果选择继承则一并继承自转值>
 > √ interactWithEntity (InheritableBoolean) //是否被玩家带动
 > √ horizontalInteractFactor, verticalInteractFactor (double) //水平扰动系数，垂直扰动系数
 > //显示相关
