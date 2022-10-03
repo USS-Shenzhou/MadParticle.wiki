@@ -95,6 +95,8 @@ vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会�
 
 > 作为参考：一般情况下，此值建议在4以下。专门要表现跳动等时除外。
 
+> 值得注意的是，由于不同粒子贴图之间的差异，碰撞很有可能不以您期望的方式展现。粒子陷进地里才停下、碰到天花板就消失不见是正常的情况（对程序运行而言）。
+
 ## horizontalRelativeCollisionDiffuse, verticalRelativeCollisionBounce
 
 `horizontalRelativeCollisionDiffuse`决定碰撞时水平方向的扩散范围。
