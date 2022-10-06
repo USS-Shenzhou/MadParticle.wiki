@@ -28,6 +28,7 @@ horizontalInteractFactor, verticalInteractFactor (double) //水平扰动系数�
 //显示相关
 renderType (renderType) //渲染模式
 r, g, b (double > float) //颜色
+bloomR,bloomG,bloomB (float) //泛光修正
 beginAlpha, endAlpha (float) //初始/结束不透明度
 alphaMode (MadParticle.ChangeMode) //不透明度变化模式（线性|指数|正弦）
 beginScale, endScale (float) //初始/结束缩放
@@ -175,6 +176,10 @@ vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会�
 >
 > `(3,1,1)`表示将贴图的红色增加为原来的三倍，其余颜色分量保持不变。值得注意的是，通常情况下，最终变化结果会被限制在255之内。即`(123,123,123) × (3,1,0.4) = (255,123,49)` 。
 
+## bloomR,bloomG,bloomB
+
+决定粒子的泛光颜色会被作何修正。需要安装*Shimmer*才能起作用。
+
 ## beginAlpha, endAlpha, alphaMode
 
 `beginAlpha`决定粒子生成时的不透明度。
@@ -261,6 +266,7 @@ vx, vy, vz指定粒子生成时在各个轴上的速度。斜向粒子可能会�
 > //显示相关
 > × renderType (renderType) //渲染模式
 > √ r, g, b (double > float) //颜色
+> √ bloomR,bloomG,bloomB (float) //泛光修正
 > × beginAlpha, endAlpha (float) //初始/结束不透明度 <有歧义而不允许继承>
 > √ alphaMode (MadParticle.ChangeMode) //不透明度变化模式（线性|指数|正弦）
 > × beginScale, endScale (float) //初始/结束缩放 <有歧义而不允许继承>
