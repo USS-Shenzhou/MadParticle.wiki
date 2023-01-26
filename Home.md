@@ -1,6 +1,6 @@
-转到[HoloJaneway](https://holojaneway.uss-shenzhou.cn/)以查看。
+转到[Holo Janeway](https://holojaneway.uss-shenzhou.cn/)以查看。
 
 ---
 
-Check [HoloJaneway](https://holojaneway.uss-shenzhou.cn/).
+Check [Holo Janeway](https://holojaneway.uss-shenzhou.cn/).
 
