@@ -2,5 +2,5 @@
 
 ---
 
-Check[HoloJaneway](https://holojaneway.uss-shenzhou.cn/)。
+Check [HoloJaneway](https://holojaneway.uss-shenzhou.cn/).
 
